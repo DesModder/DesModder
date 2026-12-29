@@ -328,6 +328,7 @@ export default class Multiline extends PluginController<Config> {
 
     let i = 0;
     let linesPassed = 0;
+    let expressionEnd = false; // At the start or end of an expression
 
     const arrowdir = (select ? "Shift-" : "") + (up ? "Left" : "Right");
     const oppositeArrowdir =
@@ -435,6 +436,7 @@ export default class Multiline extends PluginController<Config> {
           next.dataset.isAutoLineBreak !== undefined) ||
         next === nextFromBefore
       ) {
+        expressionEnd = next === nextFromBefore;
         mqKeystroke(focusedmq, arrowdir);
         if (linesPassed === 1) break;
         linesPassed++;
@@ -468,7 +470,7 @@ export default class Multiline extends PluginController<Config> {
     );
 
     // go back to the optimal x-position
-    for (let i = 0; i < loopCount; i++) {
+    for (let i = 0; i < loopCount - (expressionEnd ? 3 : 0); i++) {
       mqKeystroke(focusedmq, oppositeArrowdir);
     }
 
