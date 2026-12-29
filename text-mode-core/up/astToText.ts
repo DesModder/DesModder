@@ -16,10 +16,21 @@ export interface TextEmitOptions {
 class EmitContext {
   opts: Required<TextEmitOptions>;
   statementSep: Doc;
+  /** A line break always included in the output, unless `noNewlines: true`. */
   hardline: Doc;
+  /**
+   * An allowed line break. Replaced by a space when it's not a break.
+   * If `noOptionalSpaces: true`, this is the same as `softline`.
+   */
   line: Doc;
+  /** An allowed line break. Replaced by empty when it's not a break. */
   softline: Doc;
+  /** A space. If `noOptionalSpaces: true`, this is empty instead. */
   optionalSpace: Doc;
+  /**
+   * A comma followed by a space, without allowing a newline after it.
+   * Use `[",", ctx.line]` if you want to allow a newline.
+   */
   comma: Doc;
   semicolon: Doc;
 
