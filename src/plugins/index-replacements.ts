@@ -33,5 +33,5 @@ export default [
   rightClickTray,
   codeGolf,
   quakePro,
-  multiline
+  multiline,
 ];
