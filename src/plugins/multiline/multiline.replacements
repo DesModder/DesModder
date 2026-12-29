@@ -18,8 +18,7 @@ renderFromScratch($e, $t) {
 renderFromScratch($e, $t) {
     __code__;
     if (!DSM.multiline) return;
-    if (!Calc.focusedMathQuill) return;
-    DSM.multiline?.enqueueVerticalifyOperation(Calc.focusedMathQuill.mq.el().querySelector(".dcg-mq-root-block"));
-    DSM.multiline?.dequeueAllMultilinifications();
+    DSM.multiline.enqueueVerticalifyOperation(this.container);
+    DSM.multiline.dequeueAllMultilinifications();
 }
 ```
