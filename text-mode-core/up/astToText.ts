@@ -32,7 +32,6 @@ class EmitContext {
    * Use `[",", ctx.line]` if you want to allow a newline.
    */
   comma: Doc;
-  semicolon: Doc;
 
   constructor(optsConfig: TextEmitOptions = {}) {
     const noOptionalSpaces = optsConfig.noOptionalSpaces ?? false;
@@ -55,7 +54,6 @@ class EmitContext {
     this.softline = noNewlines ? [] : builders.softline;
     this.optionalSpace = noOptionalSpaces ? [] : " ";
     this.comma = [",", this.optionalSpace];
-    this.semicolon = [";", this.optionalSpace];
   }
 
   docToString(doc: Doc) {
@@ -710,23 +708,29 @@ function isUnsignedNumericLikeLiteral(node: TextAST.Expression) {
   );
 }
 
+function matrixRowToText(
+  ctx: EmitContext,
+  matrixPath: NodePath<TextAST.MatrixExpression>,
+  row: TextAST.MatrixExpression["values"][number],
+  i: number
+) {
+  const children = row.map((v, j) =>
+    exprToText(
+      ctx,
+      matrixPath.withChild(v, "values." + i.toString() + "." + j.toString())
+    )
+  );
+  return group(join([",", ctx.line], children));
+}
+
 function matrixToText(
   ctx: EmitContext,
   path: NodePath<TextAST.MatrixExpression>
 ) {
   const { values } = path.node;
-  const inner = values.map((row, i) =>
-    join(
-      ctx.comma,
-      row.map((v, j) =>
-        exprToText(
-          ctx,
-          path.withChild(v, "values." + i.toString() + "." + j.toString())
-        )
-      )
-    )
-  );
-  return ["#[", join(ctx.semicolon, inner), "]"];
+
+  const inner = values.map((row, i) => matrixRowToText(ctx, path, row, i));
+  return ["#", bracketize(ctx, join([";", ctx.line], inner))];
 }
 
 /** dir: 0 = starts with word. -1 = ends with word.

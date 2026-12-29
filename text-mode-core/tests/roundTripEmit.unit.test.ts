@@ -30,7 +30,7 @@ describe("Text Emit round-trips (keeping optional spaces)", () => {
     }`,
     `table {
       x_1 = [1, 2, 3]
-      
+
       y_1 = [4, 5, 6] @{ color: "#2d70b3" }
     }`,
     `"asdfasdf"`,
@@ -97,6 +97,19 @@ describe("Text Emit round-trips (keeping optional spaces)", () => {
     `0 ^ (x ^ infty)`,
     // These parenthesese *are* necessary:
     `(x ^ 2) ^ y`,
+    "#[1, 2; 3, 4]",
+    `#[
+      1, 2, a_verylongsubscripttotakeupspace;
+      3, 4, a_verylongsubscripttotakeupspace
+    ]`,
+    `#[
+      1,
+      b_verylongsubscripttotakeupevenmorespace,
+      a_verylongsubscripttotakeupevenmorespace;
+      3,
+      b_verylongsubscripttotakeupevenmorespace,
+      a_verylongsubscripttotakeupevenmorespace
+    ]`,
   ].map(dedentString);
   for (const text of cases) {
     testRoundTripIdenticalViaAST(text, {});
@@ -118,13 +131,13 @@ describe("Text Emit round-trips (discarding optional spaces)", () => {
     }`,
     `table{
       x_1=[1,2,3]
-      
+
       y_1=[4,5,6]@{color:"#2d70b3"}
     }`,
     `"note note"`,
     `folder"title title"{
       (1,a)@{points:@{size:1}}
-      
+
       y=sin(x^2)
     }`,
     `ticker a->a+1@{minStep:123}`,
@@ -162,6 +175,7 @@ describe("Text Emit round-trips (discarding optional spaces)", () => {
     `|(2,x)|`,
     `sin(x!)!`,
     `y=1e99-1/1e-99`,
+    "#[1,2;3,4]",
   ].map(dedentString);
   for (const text of cases) {
     testRoundTripIdenticalViaAST(text, { noOptionalSpaces: true });
@@ -175,6 +189,7 @@ describe("Text Emit round-trips (discarding newlines and optional spaces)", () =
     `table{x_1=[1,2,3];y_1=[4,5,6]@{color:"#2d70b3"}}`,
     `folder"title title"{(1,a)@{points:@{size:1}};y=sin(x^2)}`,
     `y=1e99-1/1e-99!`,
+    `#[1,b_verylongsubscripttotakeupevenmorespace,a_verylongsubscripttotakeupevenmorespace;3,b_verylongsubscripttotakeupevenmorespace,a_verylongsubscripttotakeupevenmorespace]`,
   ].map(dedentString);
   for (const text of cases) {
     testRoundTripIdenticalViaAST(text, {
