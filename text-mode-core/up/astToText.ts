@@ -6,6 +6,7 @@ import { TextASTSynthetic as TextAST } from "..";
 import needsParens from "./needsParens";
 import { DT } from "../../prettier-doc/doc-types";
 
+// See prettier-doc/commands.md for documentation about these.
 const { group, indent, join, ifBreak } = builders;
 
 export interface TextEmitOptions {
