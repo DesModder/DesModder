@@ -46,10 +46,6 @@ export default class Multiline extends PluginController<Config> {
 
   lastRememberedCursorX: number | undefined = 0;
 
-  multilineIntervalID: ReturnType<typeof setInterval> | undefined;
-
-  lastEditTime: number = Date.now();
-
   afterConfigChange(): void {
     this.unmultilineExpressions(true);
     this.multilineExpressions({ type: "tick" });
@@ -167,7 +163,7 @@ export default class Multiline extends PluginController<Config> {
           maxPriority: 1,
           spacesToNewlines: this.settings.spacesToNewlines,
           determineLineBreaksAutomatically:
-            this.settings.automaticallyMultilinify &&
+            this.settings.determineLineBreaksAutomatically &&
             (this.settings.disableAutomaticLineBreaksForHandAlignedExpressions
               ? !(mathfield?.latex?.() ?? "").includes("\\ \\ \\ ")
               : true),
@@ -294,27 +290,7 @@ export default class Multiline extends PluginController<Config> {
     this.afterConfigChange();
     this.dequeueAllMultilinifications();
 
-    this.multilineIntervalID = setInterval(() => {
-      if (
-        Date.now() - this.lastEditTime <
-          this.settings.multilinifyDelayAfterEdit ||
-        !this.settings.automaticallyMultilinify
-      )
-        return;
-
-      this.dequeueAllMultilinifications();
-    }, 0);
-
     this.dispatcherID = this.cc.dispatcher.register((e) => {
-      if (
-        e.type === "set-item-latex" ||
-        e.type === "undo" ||
-        e.type === "redo" ||
-        e.type === "ui/container-resized"
-      ) {
-        this.lastEditTime = Date.now();
-      }
-
       if (
         e.type === "set-item-latex" ||
         e.type === "undo" ||
@@ -360,9 +336,6 @@ export default class Multiline extends PluginController<Config> {
     document.body.classList.remove("multiline-expression-enabled");
 
     if (this.dispatcherID) this.cc.dispatcher.unregister(this.dispatcherID);
-
-    if (this.multilineIntervalID !== undefined)
-      clearInterval(this.multilineIntervalID);
   }
 
   // navigates up/down through a multiline expression
