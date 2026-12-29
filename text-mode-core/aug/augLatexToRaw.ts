@@ -255,7 +255,9 @@ function childNodeToStringNoParen(
     case "Matrix":
       return (
         "\\begin{bmatrix}" +
-        e.args.map((row) => bareSeq(cfg, row, e, undefined, "&")).join("\\\\") +
+        e.args
+          .map((row) => bareSeq(cfg, row, e, { separator: "&" }))
+          .join("\\\\") +
         "\\end{bmatrix}"
       );
     default:
@@ -278,8 +280,7 @@ function bareSeq(
   cfg: Config,
   e: Aug.Latex.AnyChild[],
   parent: Aug.Latex.AnyRootOrChild,
-  { alwaysBeforeComma } = { alwaysBeforeComma: false },
-  separator: string = ","
+  { alwaysBeforeComma = false, separator = "," } = {}
 ): string {
   return e
     .map((f, i) =>
