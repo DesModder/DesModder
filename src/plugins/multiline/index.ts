@@ -196,30 +196,6 @@ export default class Multiline extends PluginController<Config> {
   onMQKeystroke(key: string, _: KeyboardEvent): undefined | "cancel" {
     const mq = this.calc.focusedMathQuill?.mq;
 
-    // Replaced by the replacements file:
-    /*let shiftEnterCovered = false;
-    let hook = () => {
-      if (!mq?.multilineFixed) {
-        if (!mq) return;
-
-        mq.multilineFixed = true;
-        let old = mq.view.renderer.renderFromScratch;
-        mq.view.renderer.renderFromScratch = (e, t) => {
-          var ret = old.apply(this.calc.focusedMathQuill?.mq.view.renderer, [e, t]);
-
-          this.enqueueVerticalifyOperation(this.calc.focusedMathQuill?.mq.el().querySelector(".dcg-mq-root-block")!);
-          this.dequeueAllMultilinifications();
-          window.console.log("abc");
-
-          return ret;
-        }
-
-        this.enqueueVerticalifyOperation(this.calc.focusedMathQuill?.mq.el().querySelector(".dcg-mq-root-block")!);
-        this.dequeueAllMultilinifications();
-      }
-    }
-    hook();*/
-
     // hide-errors.replacements has a special case to ensure the hide-errors
     // Shift-Enter handler is suppressed if DSM.multiline.settings.spacesToNewlines.
     if (key === "Shift-Enter" && this.settings.spacesToNewlines) {
@@ -231,7 +207,7 @@ export default class Multiline extends PluginController<Config> {
 
         setTimeout(() => {
           this.dequeueAllMultilinifications();
-        })
+        });
       }
 
       return "cancel";
