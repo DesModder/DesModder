@@ -19,6 +19,5 @@ renderFromScratch($e, $t) {
     __code__;
     if (!DSM.multiline) return;
     DSM.multiline.enqueueVerticalifyOperation(this.container);
-    DSM.multiline.dequeueAllMultilinifications();
 }
 ```

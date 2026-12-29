@@ -292,6 +292,8 @@ export default class Multiline extends PluginController<Config> {
       if (e.type === "ui/container-resized") {
         this.afterConfigChange();
       }
+
+      this.dequeueAllMultilinifications();
     });
   }
 
