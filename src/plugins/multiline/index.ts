@@ -197,13 +197,6 @@ export default class Multiline extends PluginController<Config> {
     if (key === "Shift-Enter" && this.settings.spacesToNewlines) {
       if (mq) {
         mq.typedText("   ");
-        this.enqueueVerticalifyOperation(
-          mq.el().querySelector(".dcg-mq-root-block")!
-        );
-
-        setTimeout(() => {
-          this.dequeueAllMultilinifications();
-        });
       }
 
       return "cancel";
@@ -299,18 +292,6 @@ export default class Multiline extends PluginController<Config> {
         e.type === "tick-ticker"
       ) {
         this.multilineExpressions(e);
-      }
-
-      // undo/redo operations should keep manually-added newlines multilined
-      if (
-        e.type === "undo" ||
-        (e.type === "redo" && this.settings.spacesToNewlines)
-      ) {
-        setTimeout(() => {
-          this.unmultilineExpressions();
-          this.multilineExpressions(e);
-          this.dequeueAllMultilinifications();
-        });
       }
 
       if (e.type === "ui/container-resized") {
