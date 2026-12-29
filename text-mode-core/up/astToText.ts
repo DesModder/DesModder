@@ -17,10 +17,21 @@ export interface TextEmitOptions {
 class EmitContext {
   opts: Required<TextEmitOptions>;
   statementSep: Doc;
+  /** A line break always included in the output, unless `noNewlines: true`. */
   hardline: Doc;
+  /**
+   * An allowed line break. Replaced by a space when it's not a break.
+   * If `noOptionalSpaces: true`, this is the same as `softline`.
+   */
   line: Doc;
+  /** An allowed line break. Replaced by empty when it's not a break. */
   softline: Doc;
+  /** A space. If `noOptionalSpaces: true`, this is empty instead. */
   optionalSpace: Doc;
+  /**
+   * A comma followed by a space, without allowing a newline after it.
+   * Use `[",", ctx.line]` if you want to allow a newline.
+   */
   comma: Doc;
 
   constructor(optsConfig: TextEmitOptions = {}) {
@@ -105,6 +116,7 @@ function astToTextDoc(ctx: EmitContext, path: TextAST.NodePath) {
     case "RangeExpression":
     case "ListExpression":
     case "ListComprehension":
+    case "MatrixExpression":
     case "Substitution":
     case "PiecewiseExpression":
     case "Restriction":
@@ -444,6 +456,11 @@ function exprToTextNoParen(
         ),
       ];
     }
+    case "MatrixExpression":
+      return matrixToText(
+        ctx,
+        path as TextAST.NodePath<TextAST.MatrixExpression>
+      );
     case "MemberExpression":
       return group([
         exprToText(ctx, path.withChild(e.object, "object")),
@@ -690,6 +707,31 @@ function isUnsignedNumericLikeLiteral(node: TextAST.Expression) {
     (node.type === "Identifier" &&
       (node.name === "infty" || node.name === "NaN"))
   );
+}
+
+function matrixRowToText(
+  ctx: EmitContext,
+  matrixPath: NodePath<TextAST.MatrixExpression>,
+  row: TextAST.MatrixExpression["values"][number],
+  i: number
+) {
+  const children = row.map((v, j) =>
+    exprToText(
+      ctx,
+      matrixPath.withChild(v, "values." + i.toString() + "." + j.toString())
+    )
+  );
+  return group(join([",", ctx.line], children));
+}
+
+function matrixToText(
+  ctx: EmitContext,
+  path: NodePath<TextAST.MatrixExpression>
+) {
+  const { values } = path.node;
+
+  const inner = values.map((row, i) => matrixRowToText(ctx, path, row, i));
+  return ["#", bracketize(ctx, join([";", ctx.line], inner))];
 }
 
 /** dir: 0 = starts with word. -1 = ends with word.
