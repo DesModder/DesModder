@@ -290,7 +290,7 @@ multiline-opt-widthBeforeMultiline-desc = 折り返しが発生する最小幅�
 multiline-opt-spacesToNewlines-name = スペースを改行に変換
 multiline-opt-spacesToNewlines-desc = 3 つの半角スペースを改行に変換します。Shift+Enter を押下して改行することもできます。
 multiline-opt-determineLineBreaksAutomatically-name = 自動で数式を折り返す
-multiline-opt-determineLineBreaksAutomatically-desc = 改行位置を自動的に判断します。Ctrl+M を押下すると手動で改行できます。
+multiline-opt-determineLineBreaksAutomatically-desc = 改行位置を自動的に判断します。
 multiline-opt-disableAutomaticLineBreaksForHandAlignedExpressions-name = 3 つの半角スペースを含む数式をスキップ
 multiline-opt-disableAutomaticLineBreaksForHandAlignedExpressions-desc = 手動で追加した改行（3 つの半角スペース）がある数式には自動的に改行を追加しません。
 

@@ -308,7 +308,7 @@ multiline-opt-widthBeforeMultiline-desc = Este es un porcentaje de la pantalla a
 multiline-opt-spacesToNewlines-name = Espacios a Líneas Nuevas
 multiline-opt-spacesToNewlines-desc = Convierte grupos de 3 espacios a líneas nuevas. Puedes usar Shift+Entrar para el mismo efecto.
 multiline-opt-determineLineBreaksAutomatically-name = Ajuste de línea automático
-multiline-opt-determineLineBreaksAutomatically-desc = Determina automáticamente en dónde utilizar ajuste de línea. Alternatívamente puedes utilizar Ctrl+M para insertar líneas nuevas.
+multiline-opt-determineLineBreaksAutomatically-desc = Determina automáticamente en dónde utilizar ajuste de línea.
 multiline-opt-disableAutomaticLineBreaksForHandAlignedExpressions-name = Ignorar expresiones con tres espacios
 multiline-opt-disableAutomaticLineBreaksForHandAlignedExpressions-desc = Previene el ajuste de línea en expresiones donde líneas nuevas han sido insertadas manualmente.
 

@@ -182,11 +182,6 @@ export default class Multiline extends PluginController<Config> {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       this.findCursorX();
     }
-
-    if (e.key.toUpperCase() === "M" && e.ctrlKey) {
-      this.dequeueAllMultilinifications();
-      e.preventDefault();
-    }
   };
 
   onMQKeystroke(key: string, _: KeyboardEvent): undefined | "cancel" {

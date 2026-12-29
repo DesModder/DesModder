@@ -288,7 +288,7 @@ multiline-opt-widthBeforeMultiline-desc = 触发换行的最小宽度（占视�
 multiline-opt-spacesToNewlines-name = 空格转换为换行
 multiline-opt-spacesToNewlines-desc = 三个空格自动转为换行（可用 Shift+Enter 快速输入）
 multiline-opt-determineLineBreaksAutomatically-name = 自动插入换行
-multiline-opt-determineLineBreaksAutomatically-desc = 自动判断换行位置，Ctrl+M 触发
+multiline-opt-determineLineBreaksAutomatically-desc = 自动判断换行位置
 multiline-opt-disableAutomaticLineBreaksForHandAlignedExpressions-name = 跳过手动对齐表达式
 multiline-opt-disableAutomaticLineBreaksForHandAlignedExpressions-desc = 有手动换行（3 空格）的表达式不再自动换行
 
