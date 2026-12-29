@@ -47,18 +47,18 @@ export default class Multiline extends PluginController<Config> {
   lastRememberedCursorX: number | undefined = 0;
 
   afterConfigChange(): void {
-    this.unmultilineExpressions(true);
+    this.unmultilineExpressions();
     this.multilineExpressions({ type: "tick" });
     document.body.classList.add("multiline-expression-enabled");
   }
 
-  unmultilineExpressions(force?: boolean) {
+  unmultilineExpressions() {
     const mathfields = document.querySelectorAll(
       ".dcg-expressionitem .dcg-mq-root-block"
     );
     for (const f of mathfields) {
       if (!(f instanceof HTMLElement)) continue;
-      unverticalify(f, force);
+      unverticalify(f);
       delete f.dataset.isVerticalified;
     }
   }
@@ -307,7 +307,7 @@ export default class Multiline extends PluginController<Config> {
         (e.type === "redo" && this.settings.spacesToNewlines)
       ) {
         setTimeout(() => {
-          this.unmultilineExpressions(true);
+          this.unmultilineExpressions();
           this.multilineExpressions(e);
           this.dequeueAllMultilinifications();
         });
@@ -332,7 +332,7 @@ export default class Multiline extends PluginController<Config> {
     document.removeEventListener("keydown", this.keydownHandler);
     document.removeEventListener("mousedown", this.mousedownHandler);
 
-    this.unmultilineExpressions(true);
+    this.unmultilineExpressions();
     document.body.classList.remove("multiline-expression-enabled");
 
     if (this.dispatcherID) this.cc.dispatcher.unregister(this.dispatcherID);
