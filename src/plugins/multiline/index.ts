@@ -46,9 +46,10 @@ export default class Multiline extends PluginController<Config> {
 
   lastRememberedCursorX: number | undefined = 0;
 
-  mustRevertScroll: boolean = false;
+  mustRevertScrolls: int = 0;
   lastRememberedScroll: number = 0;
   setScrollListener: boolean = false;
+  forceScrollTime: int = 0; // Spam protection
 
   afterConfigChange(): void {
     this.unmultilineExpressions();
@@ -190,9 +191,11 @@ export default class Multiline extends PluginController<Config> {
   };
 
   scrollHandler = (e: Event) => {
-    if (!this.mustRevertScroll) return;
+    if (e.target?.scrollTop == this.lastRememberedScroll) return;
+    if (!this.mustRevertScrolls && (Date.now() > this.forceScrollTime + 100)) return;
 
-    this.mustRevertScroll = false;
+    if (this.mustRevertScrolls > 0) this.mustRevertScrolls--;
+
     e.target?.scroll(0, this.lastRememberedScroll);
   };
 
@@ -206,14 +209,14 @@ export default class Multiline extends PluginController<Config> {
 
       if (cursorRect) {
         // Revert scroll if the cursor is currently visible (so it doesn't jump to the top of the expression)
-        this.mustRevertScroll = (
+        this.mustRevertScrolls = (
           cursorRect.top >= scrollBox.getBoundingClientRect().top &&
           cursorRect.bottom <= (window.innerHeight || window.document.documentElement.clientHeight)
-        );
-        this.lastRememberedScroll = scrollBox?.scrollTop;
+        ) ? 1 : 0;
+        if (this.mustRevertScrolls <= 1 && (Date.now() > this.forceScrollTime + 100))
+          this.lastRememberedScroll = scrollBox?.scrollTop;
+        this.forceScrollTime = window.Date.now();
       }
-
-      else this.mustRevertScroll = false;
 
       if (!this.setScrollListener) {
         scrollBox.addEventListener("scroll", this.scrollHandler);
@@ -305,10 +308,7 @@ export default class Multiline extends PluginController<Config> {
     if (!targetRect) return;
 
     this.lastRememberedScroll = scrollBox?.scrollTop;
-    this.mustRevertScroll = targetRect.top + 30 < scrollBox.getBoundingClientRect().top;
-
-    console.log(targetRect.top);
-    console.log(scrollBox.getBoundingClientRect().top);
+    this.mustRevertScrolls += targetRect.top + 30 < scrollBox.getBoundingClientRect().top ? 1 : 0;
 
     // Set event listener if unset
     if (!this.setScrollListener) {
