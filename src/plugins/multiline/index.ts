@@ -208,13 +208,14 @@ export default class Multiline extends PluginController<Config> {
       const cursorRect = window.document.querySelector(".dcg-mq-cursor")?.getBoundingClientRect();
 
       if (cursorRect) {
-        // Revert scroll if the cursor is currently visible (so it doesn't jump to the top of the expression)
-        this.mustRevertScrolls = (
-          cursorRect.top >= scrollBox.getBoundingClientRect().top &&
-          cursorRect.bottom <= (window.innerHeight || window.document.documentElement.clientHeight)
-        ) ? 1 : 0;
+        this.mustRevertScrolls++;
+
         if (this.mustRevertScrolls <= 1 && (Date.now() > this.forceScrollTime + 100))
-          this.lastRememberedScroll = scrollBox?.scrollTop;
+          this.lastRememberedScroll = (
+            cursorRect.top >= scrollBox.getBoundingClientRect().top &&
+            cursorRect.bottom <= (window.innerHeight || window.document.documentElement.clientHeight)
+          ) ? scrollBox?.scrollTop : scrollBox?.scrollTop + cursorRect.top - 128; // Actually scroll to the cursor
+
         this.forceScrollTime = window.Date.now();
       }
 
