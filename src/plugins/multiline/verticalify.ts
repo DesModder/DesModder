@@ -166,20 +166,6 @@ export function verticalify(
       ? childWidthSum(elem)
       : elem.getBoundingClientRect().width;
 
-  // remove all the line breaks to prevent width wrapping issues and whatnot
-  for (const child of children) {
-    if (
-      child instanceof HTMLElement &&
-      (child.dataset.isAutoLineBreak ?? child.dataset.isManualLineBreak)
-    ) {
-      context.domManipHandlers.push(() => {
-        child.innerHTML = child.dataset.originalSymbol ?? "";
-        delete child.dataset.isAutoLineBreak;
-        delete child.dataset.isManualLineBreak;
-      });
-    }
-  }
-
   let approxListSize = 0;
   if (context.containerType === "list") {
     for (const child of children) {

@@ -46,6 +46,10 @@ export default class Multiline extends PluginController<Config> {
 
   lastRememberedCursorX: number | undefined = 0;
 
+  mustRevertScroll: boolean = false;
+  lastRememberedScroll: number = 0;
+  setScrollListener: boolean = false;
+
   afterConfigChange(): void {
     this.unmultilineExpressions();
     this.multilineExpressions({ type: "tick" });
@@ -185,8 +189,37 @@ export default class Multiline extends PluginController<Config> {
     }
   };
 
+  scrollHandler = (e: Event) => {
+    if (!this.mustRevertScroll) return;
+
+    this.mustRevertScroll = false;
+    e.target?.scroll(0, this.lastRememberedScroll);
+  };
+
   onMQKeystroke(key: string, _: KeyboardEvent): undefined | "cancel" {
     const mq = this.calc.focusedMathQuill?.mq;
+
+    // Revert scroll to top to avoid weird jumps in long multiline expressions
+    const scrollBox = window.document.querySelector(".dcg-exppanel");
+    if (scrollBox) {
+      const cursorRect = window.document.querySelector(".dcg-mq-cursor")?.getBoundingClientRect();
+
+      if (cursorRect) {
+        // Revert scroll if the cursor is currently visible (so it doesn't jump to the top of the expression)
+        this.mustRevertScroll = (
+          cursorRect.top >= scrollBox.getBoundingClientRect().top &&
+          cursorRect.bottom <= (window.innerHeight || window.document.documentElement.clientHeight)
+        );
+        this.lastRememberedScroll = scrollBox?.scrollTop;
+      }
+
+      else this.mustRevertScroll = false;
+
+      if (!this.setScrollListener) {
+        scrollBox.addEventListener("scroll", this.scrollHandler);
+        this.setScrollListener = true;
+      }
+    }
 
     // hide-errors.replacements has a special case to ensure the hide-errors
     // Shift-Enter handler is suppressed if DSM.multiline.settings.spacesToNewlines.
@@ -258,18 +291,37 @@ export default class Multiline extends PluginController<Config> {
     this.lastRememberedCursorX = selection?.getBoundingClientRect()?.left;
   }
 
-  mousedownHandler = () => {
+  mousedownHandler = (e: MouseEvent) => {
     // get the mathquill cursor position x
     setTimeout(() => {
       this.findCursorX();
     });
+
+    // Get rid of snap when clicking on bottom of multiline expression
+    const scrollBox = window.document.querySelector(".dcg-exppanel");
+    const targetRect = e.target?.closest(".dcg-mq-root-block")?.getBoundingClientRect();
+
+    if (!scrollBox) return;
+    if (!targetRect) return;
+
+    this.lastRememberedScroll = scrollBox?.scrollTop;
+    this.mustRevertScroll = targetRect.top + 30 < scrollBox.getBoundingClientRect().top;
+
+    console.log(targetRect.top);
+    console.log(scrollBox.getBoundingClientRect().top);
+
+    // Set event listener if unset
+    if (!this.setScrollListener) {
+      scrollBox.addEventListener("scroll", this.scrollHandler);
+      this.setScrollListener = true;
+    }
   };
 
   dispatcherID: string | undefined;
 
   afterEnable() {
     document.addEventListener("keydown", this.keydownHandler);
-    document.addEventListener("mousedown", this.mousedownHandler);
+    document.addEventListener("mousedown", this.mousedownHandler, true); // use capture to get the event BEFORE desmos snap scrolls
 
     this.dsm.overrideKeystroke?.setMQKeystrokeListener(
       "multiline",
@@ -309,7 +361,9 @@ export default class Multiline extends PluginController<Config> {
 
   afterDisable() {
     document.removeEventListener("keydown", this.keydownHandler);
-    document.removeEventListener("mousedown", this.mousedownHandler);
+    document.removeEventListener("mousedown", this.mousedownHandler, true);
+    if (this.setScrollListener) document.removeEventListener("scroll", this.scrollHandler);
+    this.setScrollListener = false;
 
     this.unmultilineExpressions();
     document.body.classList.remove("multiline-expression-enabled");
