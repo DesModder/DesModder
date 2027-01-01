@@ -49,6 +49,7 @@ export default class Multiline extends PluginController<Config> {
   lastRememberedScroll: number = 0;
   setScrollListener: boolean = false;
   forceScrollTime: int = 0; // Spam protection
+  mustRevertScrolls: boolean = false;
 
   afterConfigChange(): void {
     this.unmultilineExpressions();
@@ -191,8 +192,9 @@ export default class Multiline extends PluginController<Config> {
 
   scrollHandler = (e: Event) => {
     if (e.target?.scrollTop == this.lastRememberedScroll) return;
-    if (Date.now() > this.forceScrollTime + 100) return;
+    if (Date.now() > this.forceScrollTime + 200 && !this.mustRevertScrolls) return;
 
+    this.mustRevertScrolls = false;
     e.target?.scroll(0, this.lastRememberedScroll);
   };
 
@@ -213,6 +215,7 @@ export default class Multiline extends PluginController<Config> {
           ) ? scrollBox?.scrollTop : scrollBox?.scrollTop + cursorRect.top - 128; // Actually scroll to the cursor
 
         this.forceScrollTime = window.Date.now();
+        this.mustRevertScrolls = true;
       }
 
       if (!this.setScrollListener) {
@@ -305,7 +308,7 @@ export default class Multiline extends PluginController<Config> {
     if (!targetRect) return;
 
     this.lastRememberedScroll = scrollBox?.scrollTop;
-    this.mustRevertScrolls += targetRect.top + 30 < scrollBox.getBoundingClientRect().top ? 1 : 0;
+    this.mustRevertScrolls = targetRect.top + 30 < scrollBox.getBoundingClientRect().top;
 
     // Set event listener if unset
     if (!this.setScrollListener) {
