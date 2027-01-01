@@ -1,0 +1,23 @@
+# Replacements for multiline
+
+*plugin* `multiline`
+
+## Fix multiline by updating whenever renderFromScratch is called
+
+*Description* `Hook renderFromScratch to fix multiline input`
+
+*Find* => `from`
+```js
+renderFromScratch($e, $t) {
+    __code__
+}
+```
+
+*Replace* `from` with
+```js
+renderFromScratch($e, $t) {
+    __code__;
+    if (!DSM.multiline) return;
+    DSM.multiline.enqueueVerticalifyOperation(this.container);
+}
+```

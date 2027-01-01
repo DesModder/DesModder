@@ -305,14 +305,10 @@ multiline-name = Expresiones Multilínea
 multiline-desc = Divide expresiones largas en múltiples líneas. Puedes activar esta función manualmente presionando Ctrl+M.
 multiline-opt-widthBeforeMultiline-name = Límite de ancho (%)
 multiline-opt-widthBeforeMultiline-desc = Este es un porcentaje de la pantalla al cual el largo de la expresión provoca ajuste de líneas. En móvil este valor es triplicado.
-multiline-opt-automaticallyMultilinify-name = Ajuste de línea al teclear
-multiline-opt-automaticallyMultilinify-desc = Automáticamente divide las expresiones en múltiples líneas mientras escribes sin la necesidad the teclear Ctrl+M.
-multiline-opt-multilinifyDelayAfterEdit-name = Retraso de ajuste (ms)
-multiline-opt-multilinifyDelayAfterEdit-desc = Retrasa el ajuste de líneas en la expresión que estás editando por el número de milisegundos especificado.
 multiline-opt-spacesToNewlines-name = Espacios a Líneas Nuevas
 multiline-opt-spacesToNewlines-desc = Convierte grupos de 3 espacios a líneas nuevas. Puedes usar Shift+Entrar para el mismo efecto.
 multiline-opt-determineLineBreaksAutomatically-name = Ajuste de línea automático
-multiline-opt-determineLineBreaksAutomatically-desc = Determina automáticamente en dónde utilizar ajuste de línea. Alternatívamente puedes utilizar Ctrl+M para insertar líneas nuevas.
+multiline-opt-determineLineBreaksAutomatically-desc = Determina automáticamente en dónde utilizar ajuste de línea.
 multiline-opt-disableAutomaticLineBreaksForHandAlignedExpressions-name = Ignorar expresiones con tres espacios
 multiline-opt-disableAutomaticLineBreaksForHandAlignedExpressions-desc = Previene el ajuste de línea en expresiones donde líneas nuevas han sido insertadas manualmente.
 

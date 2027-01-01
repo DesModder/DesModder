@@ -287,14 +287,10 @@ multiline-name = 複数行モード
 multiline-desc = 数式を複数行に分割します。
 multiline-opt-widthBeforeMultiline-name = しきい値（%）
 multiline-opt-widthBeforeMultiline-desc = 折り返しが発生する最小幅（表示域のサイズに対するパーセンテージ）。モバイルでは、この値は 3 倍になります。
-multiline-opt-automaticallyMultilinify-name = 入力中に改行を挿入する
-multiline-opt-automaticallyMultilinify-desc = 入力中に数式を自動的に複数行に分割するようにすると、Ctrl+M を使う必要がありません。
-multiline-opt-multilinifyDelayAfterEdit-name = 更新間隔（ms）
-multiline-opt-multilinifyDelayAfterEdit-desc = 複数行モードの自動折り返しは、ここで指定した時間編集が行われなければ更新されます。
 multiline-opt-spacesToNewlines-name = スペースを改行に変換
 multiline-opt-spacesToNewlines-desc = 3 つの半角スペースを改行に変換します。Shift+Enter を押下して改行することもできます。
 multiline-opt-determineLineBreaksAutomatically-name = 自動で数式を折り返す
-multiline-opt-determineLineBreaksAutomatically-desc = 改行位置を自動的に判断します。Ctrl+M を押下すると手動で改行できます。
+multiline-opt-determineLineBreaksAutomatically-desc = 改行位置を自動的に判断します。
 multiline-opt-disableAutomaticLineBreaksForHandAlignedExpressions-name = 3 つの半角スペースを含む数式をスキップ
 multiline-opt-disableAutomaticLineBreaksForHandAlignedExpressions-desc = 手動で追加した改行（3 つの半角スペース）がある数式には自動的に改行を追加しません。
 

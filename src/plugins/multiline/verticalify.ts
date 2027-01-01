@@ -104,14 +104,12 @@ interface VerticalifyOptions {
   determineLineBreaksAutomatically: boolean;
 }
 
-export function unverticalify(elem: Element, force?: boolean) {
+export function unverticalify(elem: Element) {
   // get all children
   const children = elem.querySelectorAll("*");
 
   for (const child of children) {
     if (child instanceof HTMLElement) {
-      if (force) delete child.dataset.safeToReuse;
-      if (child.dataset.safeToReuse) break;
       delete child.dataset.isMultiline;
 
       // revert linebreaks to original symbol to get rid of <br>
@@ -129,9 +127,6 @@ export function verticalify(
   context: VerticalifyContext,
   options: VerticalifyOptions
 ) {
-  // skip processing elements that are safe to reuse
-  if (elem instanceof HTMLElement && elem.dataset.safeToReuse) return;
-
   // just handle the "center" element of bracket containers
   if (elem.classList.contains("dcg-mq-bracket-container")) {
     const bracketType = getBracketType(elem.children[2]);
@@ -170,20 +165,6 @@ export function verticalify(
     context.containerType === "root" && elem instanceof HTMLElement
       ? childWidthSum(elem)
       : elem.getBoundingClientRect().width;
-
-  // remove all the line breaks to prevent width wrapping issues and whatnot
-  for (const child of children) {
-    if (
-      child instanceof HTMLElement &&
-      (child.dataset.isAutoLineBreak ?? child.dataset.isManualLineBreak)
-    ) {
-      context.domManipHandlers.push(() => {
-        child.innerHTML = child.dataset.originalSymbol ?? "";
-        delete child.dataset.isAutoLineBreak;
-        delete child.dataset.isManualLineBreak;
-      });
-    }
-  }
 
   let approxListSize = 0;
   if (context.containerType === "list") {
@@ -337,22 +318,4 @@ export function verticalify(
       hadSubscriptLast = false;
     }
   }
-
-  // element should be considered "safe to reuse" until it or its children change
-  context.domManipHandlers.push(() => {
-    if (elem instanceof HTMLElement) {
-      elem.dataset.safeToReuse = "true";
-      const observer = new MutationObserver(() => {
-        observer.disconnect();
-        delete elem.dataset.safeToReuse;
-      });
-
-      observer.observe(elem, {
-        attributes: true,
-        characterData: true,
-        subtree: true,
-        childList: true,
-      });
-    }
-  });
 }

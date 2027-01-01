@@ -46,23 +46,24 @@ export default class Multiline extends PluginController<Config> {
 
   lastRememberedCursorX: number | undefined = 0;
 
-  multilineIntervalID: ReturnType<typeof setInterval> | undefined;
-
-  lastEditTime: number = Date.now();
+  lastRememberedScroll: number = 0;
+  setScrollListener: boolean = false;
+  forceScrollTime: int = 0; // Spam protection
+  mustRevertScrolls: boolean = false;
 
   afterConfigChange(): void {
-    this.unmultilineExpressions(true);
+    this.unmultilineExpressions();
     this.multilineExpressions({ type: "tick" });
     document.body.classList.add("multiline-expression-enabled");
   }
 
-  unmultilineExpressions(force?: boolean) {
+  unmultilineExpressions() {
     const mathfields = document.querySelectorAll(
       ".dcg-expressionitem .dcg-mq-root-block"
     );
     for (const f of mathfields) {
       if (!(f instanceof HTMLElement)) continue;
-      unverticalify(f, force);
+      unverticalify(f);
       delete f.dataset.isVerticalified;
     }
   }
@@ -107,6 +108,7 @@ export default class Multiline extends PluginController<Config> {
   dequeueAllMultilinifications() {
     for (const f of this.pendingMultilinifications) {
       if (f.closest(".dcg-evaluation")) continue;
+      if (!f.closest(".dcg-mq-editable-field")) continue;
 
       // revert everything to its original state so we have proper width calculations
       unverticalify(f);
@@ -167,7 +169,7 @@ export default class Multiline extends PluginController<Config> {
           maxPriority: 1,
           spacesToNewlines: this.settings.spacesToNewlines,
           determineLineBreaksAutomatically:
-            this.settings.automaticallyMultilinify &&
+            this.settings.determineLineBreaksAutomatically &&
             (this.settings.disableAutomaticLineBreaksForHandAlignedExpressions
               ? !(mathfield?.latex?.() ?? "").includes("\\ \\ \\ ")
               : true),
@@ -186,27 +188,47 @@ export default class Multiline extends PluginController<Config> {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       this.findCursorX();
     }
+  };
 
-    if (e.key.toUpperCase() === "M" && e.ctrlKey) {
-      this.dequeueAllMultilinifications();
-      e.preventDefault();
-    }
+  scrollHandler = (e: Event) => {
+    if (e.target?.scrollTop == this.lastRememberedScroll) return;
+    if (Date.now() > this.forceScrollTime + 200 && !this.mustRevertScrolls) return;
+
+    this.mustRevertScrolls = false;
+    e.target?.scroll(0, this.lastRememberedScroll);
   };
 
   onMQKeystroke(key: string, _: KeyboardEvent): undefined | "cancel" {
     const mq = this.calc.focusedMathQuill?.mq;
+
+    // Revert scroll to top to avoid weird jumps in long multiline expressions
+    const scrollBox = window.document.querySelector(".dcg-exppanel");
+    if (scrollBox) {
+      const cursorRect = window.document.querySelector(".dcg-mq-cursor")?.getBoundingClientRect();
+
+      if (cursorRect) {
+
+        if ((Date.now() > this.forceScrollTime + 100))
+          this.lastRememberedScroll = (
+            cursorRect.top >= scrollBox.getBoundingClientRect().top &&
+            cursorRect.bottom <= (window.innerHeight || window.document.documentElement.clientHeight)
+          ) ? scrollBox?.scrollTop : scrollBox?.scrollTop + cursorRect.top - 128; // Actually scroll to the cursor
+
+        this.forceScrollTime = window.Date.now();
+        this.mustRevertScrolls = true;
+      }
+
+      if (!this.setScrollListener) {
+        scrollBox.addEventListener("scroll", this.scrollHandler);
+        this.setScrollListener = true;
+      }
+    }
 
     // hide-errors.replacements has a special case to ensure the hide-errors
     // Shift-Enter handler is suppressed if DSM.multiline.settings.spacesToNewlines.
     if (key === "Shift-Enter" && this.settings.spacesToNewlines) {
       if (mq) {
         mq.typedText("   ");
-        this.enqueueVerticalifyOperation(
-          mq.el().querySelector(".dcg-mq-root-block")!
-        );
-        setTimeout(() => {
-          this.dequeueAllMultilinifications();
-        });
       }
 
       return "cancel";
@@ -272,18 +294,34 @@ export default class Multiline extends PluginController<Config> {
     this.lastRememberedCursorX = selection?.getBoundingClientRect()?.left;
   }
 
-  mousedownHandler = () => {
+  mousedownHandler = (e: MouseEvent) => {
     // get the mathquill cursor position x
     setTimeout(() => {
       this.findCursorX();
     });
+
+    // Get rid of snap when clicking on bottom of multiline expression
+    const scrollBox = window.document.querySelector(".dcg-exppanel");
+    const targetRect = e.target?.closest(".dcg-mq-root-block")?.getBoundingClientRect();
+
+    if (!scrollBox) return;
+    if (!targetRect) return;
+
+    this.lastRememberedScroll = scrollBox?.scrollTop;
+    this.mustRevertScrolls = targetRect.top + 30 < scrollBox.getBoundingClientRect().top;
+
+    // Set event listener if unset
+    if (!this.setScrollListener) {
+      scrollBox.addEventListener("scroll", this.scrollHandler);
+      this.setScrollListener = true;
+    }
   };
 
   dispatcherID: string | undefined;
 
   afterEnable() {
     document.addEventListener("keydown", this.keydownHandler);
-    document.addEventListener("mousedown", this.mousedownHandler);
+    document.addEventListener("mousedown", this.mousedownHandler, true); // use capture to get the event BEFORE desmos snap scrolls
 
     this.dsm.overrideKeystroke?.setMQKeystrokeListener(
       "multiline",
@@ -293,27 +331,7 @@ export default class Multiline extends PluginController<Config> {
     this.afterConfigChange();
     this.dequeueAllMultilinifications();
 
-    this.multilineIntervalID = setInterval(() => {
-      if (
-        Date.now() - this.lastEditTime <
-          this.settings.multilinifyDelayAfterEdit ||
-        !this.settings.automaticallyMultilinify
-      )
-        return;
-
-      this.dequeueAllMultilinifications();
-    }, 0);
-
     this.dispatcherID = this.cc.dispatcher.register((e) => {
-      if (
-        e.type === "set-item-latex" ||
-        e.type === "undo" ||
-        e.type === "redo" ||
-        e.type === "ui/container-resized"
-      ) {
-        this.lastEditTime = Date.now();
-      }
-
       if (
         e.type === "set-item-latex" ||
         e.type === "undo" ||
@@ -324,21 +342,11 @@ export default class Multiline extends PluginController<Config> {
         this.multilineExpressions(e);
       }
 
-      // undo/redo operations should keep manually-added newlines multilined
-      if (
-        e.type === "undo" ||
-        (e.type === "redo" && this.settings.spacesToNewlines)
-      ) {
-        setTimeout(() => {
-          this.unmultilineExpressions(true);
-          this.multilineExpressions(e);
-          this.dequeueAllMultilinifications();
-        });
-      }
-
       if (e.type === "ui/container-resized") {
         this.afterConfigChange();
       }
+
+      this.dequeueAllMultilinifications();
     });
   }
 
@@ -353,15 +361,14 @@ export default class Multiline extends PluginController<Config> {
 
   afterDisable() {
     document.removeEventListener("keydown", this.keydownHandler);
-    document.removeEventListener("mousedown", this.mousedownHandler);
+    document.removeEventListener("mousedown", this.mousedownHandler, true);
+    if (this.setScrollListener) document.removeEventListener("scroll", this.scrollHandler);
+    this.setScrollListener = false;
 
-    this.unmultilineExpressions(true);
+    this.unmultilineExpressions();
     document.body.classList.remove("multiline-expression-enabled");
 
     if (this.dispatcherID) this.cc.dispatcher.unregister(this.dispatcherID);
-
-    if (this.multilineIntervalID !== undefined)
-      clearInterval(this.multilineIntervalID);
   }
 
   // navigates up/down through a multiline expression
@@ -375,6 +382,7 @@ export default class Multiline extends PluginController<Config> {
 
     let i = 0;
     let linesPassed = 0;
+    let expressionEnd = false; // At the start or end of an expression
 
     const arrowdir = (select ? "Shift-" : "") + (up ? "Left" : "Right");
     const oppositeArrowdir =
@@ -482,6 +490,7 @@ export default class Multiline extends PluginController<Config> {
           next.dataset.isAutoLineBreak !== undefined) ||
         next === nextFromBefore
       ) {
+        expressionEnd = next === nextFromBefore;
         mqKeystroke(focusedmq, arrowdir);
         if (linesPassed === 1) break;
         linesPassed++;
@@ -515,7 +524,7 @@ export default class Multiline extends PluginController<Config> {
     );
 
     // go back to the optimal x-position
-    for (let i = 0; i < loopCount; i++) {
+    for (let i = 0; i < loopCount - (expressionEnd ? 3 : 0); i++) {
       mqKeystroke(focusedmq, oppositeArrowdir);
     }
 
